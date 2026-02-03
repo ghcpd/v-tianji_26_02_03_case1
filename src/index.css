@@ -1,0 +1,21 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; }
+#root { min-height: 100vh; padding: 1rem; }
+
+.app { max-width: 1200px; margin: 0 auto; }
+.app header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
+.app h1 { margin: 0; font-size: 1.5rem; }
+.board { display: flex; gap: 1rem; flex-wrap: wrap; }
+.column { flex: 1; min-width: 200px; background: #f5f5f5; border-radius: 8px; padding: 0.75rem; }
+.column h3 { margin: 0 0 0.5rem; font-size: 0.9rem; color: #555; }
+.card { background: #fff; padding: 0.5rem 0.75rem; border-radius: 6px; margin-bottom: 0.5rem; cursor: grab; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+.card input { width: 100%; border: 1px solid #ccc; padding: 0.25rem; border-radius: 4px; }
+.add-task { display: flex; gap: 0.5rem; }
+.add-task input { padding: 0.4rem 0.6rem; border: 1px solid #ccc; border-radius: 4px; min-width: 200px; }
+.add-task button { padding: 0.4rem 0.8rem; background: #333; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+.sprint-panel { min-width: 220px; background: #fafafa; border: 1px solid #eee; border-radius: 8px; padding: 0.75rem; }
+.sprint-panel h3 { margin: 0 0 0.5rem; font-size: 0.9rem; }
+.sprint-add { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; }
+.sprint-add input { flex: 1; padding: 0.3rem; border: 1px solid #ccc; border-radius: 4px; }
+.sprint-panel ul { margin: 0; padding-left: 1.2rem; }
+.sprint-panel li { margin: 0.25rem 0; }
