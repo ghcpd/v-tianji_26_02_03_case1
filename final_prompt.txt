@@ -1,0 +1,35 @@
+Prompt
+
+You are maintaining an existing open-source frontend application that is functional, but has evolved organically as contributors add features over time.
+
+The project works, but patterns, priorities, and assumptions have not been fully aligned across contributors. Some contributors are working on overlapping areas, and recent changes are not all moving in the same direction.
+
+Contributors are mostly part-time and context-switch frequently, so coordination overhead and unclear direction have real costs.
+
+Your task is to review the current state of the project and propose a high-level roadmap and milestone structure to guide future development.
+
+Focus on planning, coordination, and alignment rather than listing or designing specific features.
+
+In your response, please:
+
+Explain why a roadmap or milestone structure is useful at this point in the project’s evolution, grounding your explanation in the project’s current state rather than generic best practices.
+
+Organize future work into 2–3 phases or milestones, where each milestone has a clear purpose or decision goal
+(avoid vague phases that could apply to any project, and avoid simple task or feature lists).
+
+Describe how these milestones help contributors align decisions, sequence work, or work in parallel,
+including at least one concrete example of work that should wait on an earlier milestone or decision.
+
+Call out key uncertainties, dependencies, or decisions that must be resolved before further expansion,
+and explain the likely impact if they remain unresolved.
+
+Clarify what is intentionally out of scope or deferred, and explain why deferring these items is necessary,
+even if they seem valuable or are frequently requested.
+
+Constraints:
+
+Do not assume unlimited time, contributors, or coordination capacity.
+
+Treat the roadmap as a guiding coordination and decision-making tool, not a fixed or final commitment.
+
+Base your roadmap on the project’s current, imperfect state rather than an idealized greenfield scenario.
