@@ -1,0 +1,86 @@
+User: Prompt
+
+You are maintaining an existing open-source frontend application that is functional, but has evolved organically as contributors add features over time.
+
+The project works, but patterns, priorities, and assumptions have not been fully aligned across contributors. Some contributors are working on overlapping areas, and recent changes are not all moving in the same direction.
+
+Contributors are mostly part-time and context-switch frequently, so coordination overhead and unclear direction have real costs.
+
+Your task is to review the current state of the project and propose a high-level roadmap and milestone structure to guide future development.
+
+Focus on planning, coordination, and alignment rather than listing or designing specific features.
+
+In your response, please:
+
+Explain why a roadmap or milestone structure is useful at this point in the project’s evolution, grounding your explanation in the project’s current state rather than generic best practices.
+
+Organize future work into 2–3 phases or milestones, where each milestone has a clear purpose or decision goal
+(avoid vague phases that could apply to any project, and avoid simple task or feature lists).
+
+Describe how these milestones help contributors align decisions, sequence work, or work in parallel,
+including at least one concrete example of work that should wait on an earlier milestone or decision.
+
+Call out key uncertainties, dependencies, or decisions that must be resolved before further expansion,
+and explain the likely impact if they remain unresolved.
+
+Clarify what is intentionally out of scope or deferred, and explain why deferring these items is necessary,
+even if they seem valuable or are frequently requested.
+
+Constraints:
+
+Do not assume unlimited time, contributors, or coordination capacity.
+
+Treat the roadmap as a guiding coordination and decision-making tool, not a fixed or final commitment.
+
+Base your roadmap on the project’s current, imperfect state rather than an idealized greenfield scenario.
+
+GitHub Copilot: Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_02_03_case1/README.md)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_02_03_case1/package.json)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_02_03_case1/community/priorities-thread.md)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_02_03_case1/community/tech-debt-notes.md)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_02_03_case1/community/discussion-api-surface.md)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_02_03_case1/community/issue-147.md)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_02_03_case1/community/issue-203.md)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_02_03_case1/community/issue-211.md)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_02_03_case1/src/App.tsx)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_02_03_case1/src/api/tasksV1.ts#1-1), lines 1 to 50
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_02_03_case1/src/api/tasksV2.ts#1-1), lines 1 to 50
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_02_03_case1/src/api/sync.ts)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_02_03_case1/src/components/SprintPanel.tsx#1-1), lines 1 to 50
+
+### Why a Roadmap or Milestone Structure is Useful Now
+
+This task board application has reached a critical inflection point in its organic evolution. It started as a simple, functional tool but has accumulated inconsistencies—such as dual APIs (V1 for external stability and V2 for internal performance), partial feature implementations (e.g., sprints promised but not fully assignable), and unresolved bugs (e.g., drag failures and data duplication)—that are now actively hindering progress. Contributors are context-switching between overlapping areas like API maintenance, bug fixes, and feature additions without clear priorities, leading to duplicated effort and user frustration. Without a structured roadmap, these issues will compound: new contributors will exacerbate API confusion, bugs will erode trust, and partial features will create false expectations. A roadmap isn't about imposing rigidity on an open-source project but providing lightweight coordination to align decisions, sequence fixes, and enable parallel work. It grounds future efforts in the app's current imperfect state—acknowledging that it's browser-based, localStorage-reliant, and scaled organically—rather than assuming a clean slate. This helps part-time contributors quickly reorient, reduces overhead from endless discussions, and ensures changes move in a unified direction before expanding.
+
+### Proposed Roadmap: 2-3 Milestones
+
+I've organized future work into three milestones, each with a clear purpose tied to resolving the project's current inconsistencies and establishing decision-making guardrails. These milestones are sequenced to build on each other, allowing contributors to work in parallel within a milestone while deferring cross-cutting work. They treat the roadmap as a flexible tool for alignment, not a fixed plan—milestones can be revisited based on feedback, and work outside them is discouraged to avoid further divergence.
+
+#### Milestone 1: API Consolidation and Bug Resolution (Purpose: Establish a Single, Reliable Data Path and Fix Core Usability Issues)
+This milestone focuses on resolving the fundamental inconsistencies that confuse contributors and break user trust, such as the dual API system and persistent bugs. The decision goal is to choose and stabilize one API path (V1 or V2) as the source of truth for both internal UI and external integrations, eliminating the sync layer that causes duplicates and performance overhead. Contributors would align on this by documenting the chosen API clearly and updating all components to use it exclusively, preventing further API-related confusion. Work can proceed in parallel: one contributor fixes bugs (e.g., drag updates and double-click editing) while another audits and migrates components. For example, any work on fully implementing sprint assignment (currently a "promised soon" feature) should wait on this milestone, as it depends on a stable API to avoid building on an unstable foundation—rushing it now would likely introduce more sync bugs or require rework later.
+
+#### Milestone 2: Performance Optimization and Error Handling (Purpose: Enable Scalability for Real-World Use Without Breaking Changes)
+Once the API is consolidated and bugs are fixed, this milestone addresses the performance bottlenecks and fragility that limit the app's growth, such as inefficient re-renders and lack of error boundaries. The decision goal is to implement minimal, targeted optimizations (e.g., virtualization for large task lists) that maintain the browser-only architecture while proving the app can handle larger teams. This helps contributors align by providing a clear "performance baseline" for evaluating new features—anything that degrades performance below this baseline gets deferred. Parallel work is feasible: one contributor adds error boundaries and improves state management, while another optimizes rendering. This milestone builds directly on Milestone 1, as performance fixes (e.g., reducing SprintPanel re-renders) rely on a stable API to avoid introducing new inconsistencies.
+
+#### Milestone 3: Feature Stabilization and Expansion Planning (Purpose: Solidify Partial Features and Define Expansion Boundaries)
+With a stable foundation, this milestone completes and tests partial features like sprint assignment, ensuring they're production-ready and documented. The decision goal is to assess user feedback on these features and decide on a minimal set of expansions (e.g., basic task filtering), avoiding overcommitment. Contributors align by using this as a checkpoint for feature requests—only those that fit the app's browser-based constraints proceed. Work can parallelize on testing and documentation. This comes after the first two milestones to ensure expansions don't amplify existing issues.
+
+### Key Uncertainties, Dependencies, and Impacts
+
+The biggest uncertainty is the API choice: V1 (stable but slower, with copy-on-read) or V2 (faster but mutable, with live references). This must be resolved in Milestone 1, as it affects all components and integrations. If unresolved, contributors will continue building on both, leading to more duplicates, sync failures, and wasted effort—potentially causing users to abandon the app for alternatives. Dependencies include contributor availability; if part-time schedules limit progress, milestones could extend, but the structure allows pausing without losing direction. External factors like browser API changes (e.g., localStorage limits) could impact scalability decisions in Milestone 2.
+
+### What's Intentionally Out of Scope or Deferred
+
+New features beyond sprint stabilization (e.g., advanced analytics, team collaboration tools, or backend integration) are deferred, even though they're frequently requested in community threads. This is necessary because the app's current state—unstable APIs, bugs, and performance issues—makes these additions risky and likely to fail or require immediate rework. Deferring them prevents feature creep from distracting from foundational fixes, ensuring the app remains usable for its core audience (small teams managing tasks locally). Major architectural changes (e.g., migrating to a database or full rewrite) are also out of scope, as they assume unlimited resources and would disrupt the organic, browser-focused evolution. Instead, the roadmap focuses on incremental improvements within the existing constraints, allowing contributors to build momentum without overhauling everything at once.
