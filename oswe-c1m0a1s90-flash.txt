@@ -1,0 +1,118 @@
+User: Prompt
+
+You are maintaining an existing open-source frontend application that is functional, but has evolved organically as contributors add features over time.
+
+The project works, but patterns, priorities, and assumptions have not been fully aligned across contributors. Some contributors are working on overlapping areas, and recent changes are not all moving in the same direction.
+
+Contributors are mostly part-time and context-switch frequently, so coordination overhead and unclear direction have real costs.
+
+Your task is to review the current state of the project and propose a high-level roadmap and milestone structure to guide future development.
+
+Focus on planning, coordination, and alignment rather than listing or designing specific features.
+
+In your response, please:
+
+Explain why a roadmap or milestone structure is useful at this point in the project’s evolution, grounding your explanation in the project’s current state rather than generic best practices.
+
+Organize future work into 2–3 phases or milestones, where each milestone has a clear purpose or decision goal
+(avoid vague phases that could apply to any project, and avoid simple task or feature lists).
+
+Describe how these milestones help contributors align decisions, sequence work, or work in parallel,
+including at least one concrete example of work that should wait on an earlier milestone or decision.
+
+Call out key uncertainties, dependencies, or decisions that must be resolved before further expansion,
+and explain the likely impact if they remain unresolved.
+
+Clarify what is intentionally out of scope or deferred, and explain why deferring these items is necessary,
+even if they seem valuable or are frequently requested.
+
+Constraints:
+
+Do not assume unlimited time, contributors, or coordination capacity.
+
+Treat the roadmap as a guiding coordination and decision-making tool, not a fixed or final commitment.
+
+Base your roadmap on the project’s current, imperfect state rather than an idealized greenfield scenario.
+
+GitHub Copilot: ## ✅ Why a roadmap matters now
+
+## ✅ Why a roadmap matters now
+
+### Context-specific reasons
+- The codebase evolved organically with multiple part-time contributors; this has produced overlapping changes, inconsistent patterns, and drifting priorities.
+- Contributors frequently context-switch, so ad-hoc decisions and local fixes create coordination overhead and duplicated effort.
+- Recent changes aren’t all moving in the same direction, which risks regressions, fragmented UX, and increasing maintenance cost.
+
+### What a roadmap will do (practical effects)
+- Reduce coordination overhead by giving a shared sequence of decisions and checkpoints.
+- Provide clear gates for architectural choices so contributors know when to pause feature work.
+- Encourage parallel work by defining stable interfaces and responsibilities between components.
+
+## Milestones
+
+## Milestone 1 — Stabilize & Align (Decision goal: agreed conventions + low-risk cleanup)
+Purpose: Stop uncoordinated drift. Create a small set of conventions, tests, and quick refactors that reduce friction and make future work predictable.
+
+Key outcomes:
+- Agreed coding conventions (linting, formatting, commit message style).
+- Small component contract definitions (e.g., TaskColumn, SprintPanel prop contracts).
+- CI baseline: lint + unit tests for critical paths (task CRUD, sync API).
+- Clean up highest-friction hotspots (clear module boundaries in src/api and src/components).
+
+How it helps alignment:
+- Prevents new work from widening divergences.
+- Makes code review faster and more focused.
+Concrete blocking example:
+- Any UI redesign that changes TaskColumn or AddTask props must wait until component contracts are finalized in this milestone.
+
+## Milestone 2 — Stabilize UX & API Contracts (Decision goal: stable public surface for features)
+Purpose: Lock down the app’s public-facing UI and API surfaces so feature work can proceed in parallel with minimal merge conflicts.
+
+Key outcomes:
+- Stable component library and small style system (reusable UI building blocks).
+- Versioned internal API adapters for tasks/sync (so changes are explicit).
+- Acceptance tests that assert end-to-end flows (create, edit, move tasks).
+
+How it helps alignment:
+- Enables frontend contributors to build features without coordinating each change; backend/sync work can evolve behind adapter layers.
+- Example sequencing: Implementing a major new "sprint board" layout should wait until the style system and TaskColumn contracts are stable from Milestone 1 and Milestone 2.
+
+## Milestone 3 — Incremental Portfolio & Practices (Decision goal: agreed roadmap for growth)
+Purpose: Define priorities for new features and establish lightweight governance for future decisions.
+
+Key outcomes:
+- A 3–6 month feature portfolio with priorities and one owner per feature.
+- Lightweight RFC process for cross-cutting changes; decision record for major choices.
+- Scheduled, short review windows for larger PRs to avoid long-lived branches.
+
+How it helps alignment:
+- Clarifies which work is strategic vs experimental.
+- Allows teams to work in parallel on different features with minimal blocking.
+- Example: A proposed overhaul of syncing (data model changes) must pass an RFC and be scheduled so that adapter work and UI changes are coordinated.
+
+## Key uncertainties & decisions to resolve
+
+- Source of truth for state and data model (client-first or server-driven?) — Impact: if unresolved, teams will build incompatible data models, leading to complex merges and duplicated conversion logic.
+- Level of API versioning/adapter complexity we accept — Impact: too little, and breaking changes propagate rapidly; too much, and development slows under maintenance burden.
+- Who owns cross-cutting decisions (final arbiter for conflicting proposals) — Impact: lack of ownership increases stalled decisions and forks.
+
+If these remain unresolved:
+- Expect feature branches to diverge, higher CI flakiness, and rising technical debt; contributor burnout increases.
+
+## Out of scope / deferred intentionally
+
+- Full rewrite or large-scale framework migration. Rationale: high coordination cost, long blocking period for contributors, and risky for part-time contributors.
+- Comprehensive visual redesign. Rationale: must wait until components and contracts are stable to avoid rework.
+- Large performance overhauls (profiling + rewrite). Rationale: focus first on clarity and contract stability; measure hotspots later.
+
+## Practical governance & lightweight processes (how to use the roadmap)
+
+- Short checkpoints: small weekly sync and a single monthly milestone review.
+- RFC template + 1-week review period for non-urgent cross-cutting changes.
+- Owner-assigned features with explicit acceptance criteria and a "stop-the-line" gate for changes that touch stabilized contracts.
+
+## Final notes
+
+- Treat the roadmap as evolving; use milestones as decision gates, not timelines.
+- Start with Milestone 1—it's low cost and high leverage. ✅
+
