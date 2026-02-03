@@ -1,0 +1,252 @@
+User: Prompt
+
+You are maintaining an existing open-source frontend application that is functional, but has evolved organically as contributors add features over time.
+
+The project works, but patterns, priorities, and assumptions have not been fully aligned across contributors. Some contributors are working on overlapping areas, and recent changes are not all moving in the same direction.
+
+Contributors are mostly part-time and context-switch frequently, so coordination overhead and unclear direction have real costs.
+
+Your task is to review the current state of the project and propose a high-level roadmap and milestone structure to guide future development.
+
+Focus on planning, coordination, and alignment rather than listing or designing specific features.
+
+In your response, please:
+
+Explain why a roadmap or milestone structure is useful at this point in the project’s evolution, grounding your explanation in the project’s current state rather than generic best practices.
+
+Organize future work into 2–3 phases or milestones, where each milestone has a clear purpose or decision goal
+(avoid vague phases that could apply to any project, and avoid simple task or feature lists).
+
+Describe how these milestones help contributors align decisions, sequence work, or work in parallel,
+including at least one concrete example of work that should wait on an earlier milestone or decision.
+
+Call out key uncertainties, dependencies, or decisions that must be resolved before further expansion,
+and explain the likely impact if they remain unresolved.
+
+Clarify what is intentionally out of scope or deferred, and explain why deferring these items is necessary,
+even if they seem valuable or are frequently requested.
+
+Constraints:
+
+Do not assume unlimited time, contributors, or coordination capacity.
+
+Treat the roadmap as a guiding coordination and decision-making tool, not a fixed or final commitment.
+
+Base your roadmap on the project’s current, imperfect state rather than an idealized greenfield scenario.
+
+GitHub Copilot: Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_02_03_case1/README.md)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_02_03_case1/package.json)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_02_03_case1/src/App.tsx)
+
+Now let me read the community discussion files to understand the tensions and priorities: 
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_02_03_case1/community/discussion-api-surface.md)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_02_03_case1/community/issue-147.md)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_02_03_case1/community/issue-203.md)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_02_03_case1/community/priorities-thread.md)
+
+Let me check the other community files and the API implementations: 
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_02_03_case1/community/tech-debt-notes.md)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_02_03_case1/community/issue-211.md)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_02_03_case1/src/api/tasksV1.ts#1-1), lines 1 to 50
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_02_03_case1/src/api/tasksV2.ts#1-1), lines 1 to 50
+
+Let me check the sync file and remaining community files: 
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_02_03_case1/src/api/sync.ts)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_02_03_case1/community/complaint-performance.md)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_02_03_case1/community/release-chatter.md)
+
+Let me check the remaining files: 
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_02_03_case1/community/issue-89.md)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_02_03_case1/src/components)
+
+Perfect. Now I have a comprehensive understanding of the project's state. Let me create a well-structured roadmap proposal document.
+
+## Roadmap & Milestone Structure: Task Board
+
+### Why a Roadmap Is Needed Now
+
+This project has reached a critical inflection point where **organic growth is creating more friction than value**. Three converging pressures make a roadmap essential:
+
+1. **Conflicting priorities with no arbiter**: Contributors debate whether to stabilize (fix bugs), expand (sprint assignment), or refactor (API consistency, performance). Without an agreed sequence, work creates bottlenecks—merging contradictory features, accumulating technical debt that blocks future choices.
+
+2. **Dual API surface creating coordination cost**: The codebase has both `tasksV1` (public, stable) and `tasksV2` (internal, undocumented) running in parallel. The app uses V2, external integrators should use V1, but the sync layer is fragile and creates duplicates. Every new feature decision now requires choices like "which API does this use?" that slow down development without adding user value.
+
+3. **Data integrity and UX failures eroding trust**: Issues like drag-and-drop not updating, duplicate tasks on import, and accidental edit-mode triggering have real impact on usability. Part-time contributors can't easily debug these without understanding the full flow, so bugs pile up while new features get attention.
+
+A roadmap addresses this by making **explicit what gets fixed first, what can wait, and why**—reducing bike-shedding and enabling parallel work.
+
+---
+
+### Three Milestones
+
+#### **Milestone 1: Stabilize & Unify (Phases: 1–2 weeks, max 1–2 focused contributors)**
+
+**Purpose:** Stop bleeding. Fix the most visible bugs and resolve the API surface decision so future work has a clear target.
+
+**Goals:**
+- Fix the drag-and-drop column sync bug (issue #147)
+- Fix duplicate task import bug (issue #203) by choosing one storage key as canonical
+- Deprecate or document the split between V1 and V2 so contributors know which to extend
+
+**Concrete Work:**
+1. **Pick one API**: Either:
+   - Commit to V2 as the canonical internal model, document it for contributors, provide a V1 compatibility layer for external use
+   - Or: Consolidate everything to V1, remove V2, accept a one-time performance cost
+
+   *Decision must be made before sprint assignment ships*—assigning tasks to sprints adds a new field (`sprintId`); if we don't know which API owns the task model, we'll add it in the wrong place.
+
+2. **Fix sync.ts**: Replace the flawed `hydrateV2FromV1()` with a proper merge that:
+   - Uses ID mapping to detect duplicates (not title matching)
+   - Marks the older key as deprecated, migrates it away on next save
+   - Doesn't run every load (only on version bump)
+
+3. **Fix drag bug**: Likely caused by state not updating visibly after drag. Ensure TaskColumn re-renders when `tasks` changes, or add explicit refresh on drop.
+
+4. **Fix edit-mode UX** (issue #211): Add a dedicated edit icon instead of double-click, or use a separate drag handle. Reduces accidental state switches.
+
+**Why Now?**
+- These are the highest-friction issues for daily use. Shipping sprint assignment on a fragile foundation will multiply support burden.
+- Choosing the API surface unblocks *all* future schema changes.
+- Relatively low risk: fixes don't require new architecture.
+
+**What This Enables:**
+- Confidence that data won't corrupt on import
+- Clear API contract so contributors don't waste effort on "which API?"
+- Foundation for sprint assignment feature
+
+---
+
+#### **Milestone 2: Add Sprint Assignment Feature (Phases: 2–3 weeks, 1 focused contributor + 1 reviewer)**
+
+**Purpose:** Fulfill a promised feature and prove the stabilized API works for schema extension.
+
+**Goals:**
+- Implement sprint assignment UI: allow assigning tasks to sprints from the board
+- Validate that the chosen API (from M1) can accommodate the new field without breaking existing code
+- Ship a release with clear notes on what changed
+
+**Concrete Work:**
+1. **UI**: Add a "sprint" dropdown or quick-assign menu to TaskColumn cards
+2. **Data layer**: Use the chosen API (V1 or V2) to persist `sprintId` on tasks
+3. **SprintPanel**: Filter and display tasks by sprint; make it useful instead of inert
+4. **Release notes**: Document the fix for #203, fix for #147, API decision, new sprint feature
+
+**Why After M1?**
+- M1's API decision ensures we don't add `sprintId` in both places or migrate it wrong.
+- Drag bug fix means we can ship drag *and* assignment without confusion.
+
+**Blocker Example:**
+If a contributor tries to add sprint assignment *before* M1, they will either:
+- Add `sprintId` to both V1 and V2, creating sync headaches
+- Pick one API blindly, risk it being the "wrong" choice, forcing rework
+- Wait for coordination, nullifying the benefit of part-time contribution
+
+**What This Enables:**
+- Teams can now use sprints for planning, unlocking larger use cases
+- Proof that we can extend the schema safely
+- Release confidence (no more 0.8.x limbo)
+
+---
+
+#### **Milestone 3: Performance & Scale (Phases: 3–4 weeks, optional; deferred unless data shows need)**
+
+**Purpose:** Unblock teams with 100+ tasks or frequent drag scenarios.
+
+**Goals:**
+- Implement virtualization or pagination for large task lists
+- Fix SprintPanel re-render storms (re-renders whole panel on every task change)
+- Profile and document performance ceiling (when does the app become unusable?)
+
+**Concrete Work:**
+1. **Virtualization**: Use a library like `react-window` or custom `IntersectionObserver` to render only visible tasks
+2. **Subscription scoping**: Make SprintPanel subscribe to sprint-specific changes, not all task changes
+3. **Benchmark**: Measure time to drag-and-drop with 50, 100, 200 tasks; document where it breaks
+
+**Why Deferred?**
+- Issue #complaint-performance reports lag at 50+ tasks, but we don't know if that's 1% of real users or 50%. M1 and M2 don't require it.
+- Premature optimization will complicate code. We need M2 to ship safely first, then measure real usage patterns.
+- The fix is contained (doesn't affect API, data model, or other features).
+
+**When to Trigger M3:**
+- After M2 ships, monitor if support complaints about 50+ task boards increase
+- Or if a major user/team reports they can't use the app at scale
+- Set a clear decision point: "If X% of feedback in month Y is performance, start M3"
+
+---
+
+### How These Milestones Enable Alignment & Parallel Work
+
+**Sequence dependency example:**
+- Contributor A wants to add sprint assignment (M2 work)
+- Contributor B wants to virtualize for large lists (M3 work)
+- Contributor C notices the duplicate-bug and starts fixing it (M1 work)
+
+Without a roadmap:
+- C's fix might use the wrong API if they don't know M1 is choosing
+- A's feature might corrupt data if C's fix isn't in yet
+- B's virtualization adds complexity that makes A's feature harder to integrate
+
+With this roadmap:
+- C finishes M1, resolves the API choice
+- A sees "API is now stable, use it for sprint assignment" and ships M2 without guessing
+- B can start profiling *during* M2, ship M3 independently once M2 is stable
+
+**Parallel work within M1:**
+- Contributor X: Fix drag bug (TaskColumn re-render)
+- Contributor Y: Fix sync.ts duplicate handling
+- Both can work in parallel; they touch different files and meet at the same API decision point
+
+---
+
+### Key Uncertainties & Their Impact
+
+| Uncertainty | Impact if Unresolved |
+|---|---|
+| **Which API is canonical (V1 or V2)?** | Every feature PR will second-guess itself. Merges will create more inconsistency. Sprint assignment shipped twice. Performance work won't know where to optimize. |
+| **Do we have 1 maintainer or a team?** | If just 1 person, M1 must be <2 weeks or it stalls everything. If a team, M2 can overlap with M1-end. Affects realistic timeline. |
+| **Is the 50+ task performance a blocker?** | If yes, M3 must come before M2 (can't promise sprints if board breaks at scale). If no, M3 is nice-to-have. |
+| **Are there active external integrations using V1?** | If yes, breaking V1 API is risky; must maintain compatibility layer. If no, can consolidate more aggressively. |
+
+---
+
+### Intentionally Out of Scope (& Why)
+
+| Item | Reason for Deferral |
+|---|---|
+| **Authentication / multi-user sync** | Core product is single-device local storage. Adding auth changes the entire architecture (server, sessions, conflict resolution). Deferred until after M2, at which point we'll know if single-user is the real use case or not. |
+| **Integrations with external tools** (Slack, GitHub, etc.) | Depends on stable API (needs M1) and would require server component. Once M2 ships and API is stable, we can design integrations. For now, JSON export/import is sufficient. |
+| **Theming / dark mode** | Nice-to-have, no user complaints. Deferred until after M2 to avoid scope creep. |
+| **Task templates / recurring tasks** | Feature expansion. Deferred until we have 100+ real active users and this is requested frequently. Right now it's guess-work. |
+
+**Why these deferrals matter:**
+- If we tried to add multi-user sync in M1, we'd never stabilize the local API.
+- If we optimized for dark mode in M1, we'd distract from fixing the crash bugs.
+- Choosing what *not* to do is how part-time teams ship.
+
+---
+
+### Summary: The Roadmap as a Coordination Tool
+
+This roadmap is **not a fixed commitment**—it's a decision framework that lets contributors:
+
+1. **Know what's blocking their work**: "Can't ship sprint assignment? Wait for M1 API choice."
+2. **Work independently within bounds**: "Virtualization is deferred, so I'm free to optimize locally without worrying about global refactor."
+3. **Provide unambiguous feedback**: "We've detected X users affected by the 50+ task bug; this moves M3 up."
+4. **Plan time investment**: Part-time contributors can commit to one milestone without risk of half-finished work conflicting with others.
+
+The roadmap should live in a visible place (e.g., `ROADMAP.md` in the repo root) and be revisited after M2 ships to assess whether M3 is needed and what comes next.
