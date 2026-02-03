@@ -1,0 +1,159 @@
+User: Prompt
+
+You are maintaining an existing open-source frontend application that is functional, but has evolved organically as contributors add features over time.
+
+The project works, but patterns, priorities, and assumptions have not been fully aligned across contributors. Some contributors are working on overlapping areas, and recent changes are not all moving in the same direction.
+
+Contributors are mostly part-time and context-switch frequently, so coordination overhead and unclear direction have real costs.
+
+Your task is to review the current state of the project and propose a high-level roadmap and milestone structure to guide future development.
+
+Focus on planning, coordination, and alignment rather than listing or designing specific features.
+
+In your response, please:
+
+Explain why a roadmap or milestone structure is useful at this point in the project’s evolution, grounding your explanation in the project’s current state rather than generic best practices.
+
+Organize future work into 2–3 phases or milestones, where each milestone has a clear purpose or decision goal
+(avoid vague phases that could apply to any project, and avoid simple task or feature lists).
+
+Describe how these milestones help contributors align decisions, sequence work, or work in parallel,
+including at least one concrete example of work that should wait on an earlier milestone or decision.
+
+Call out key uncertainties, dependencies, or decisions that must be resolved before further expansion,
+and explain the likely impact if they remain unresolved.
+
+Clarify what is intentionally out of scope or deferred, and explain why deferring these items is necessary,
+even if they seem valuable or are frequently requested.
+
+Constraints:
+
+Do not assume unlimited time, contributors, or coordination capacity.
+
+Treat the roadmap as a guiding coordination and decision-making tool, not a fixed or final commitment.
+
+Base your roadmap on the project’s current, imperfect state rather than an idealized greenfield scenario.
+
+GitHub Copilot: ## Executive summary ✅
+The repo is functional but shows signs of organic growth: overlapping APIs (tasksV1.ts vs `tasksV2.ts`), duplicated or inconsistent UI patterns across components (`AddTask.tsx`, `TaskColumn.tsx`, `SprintPanel.tsx`), and no unified decision record or small-commit governance. With part-time contributors and frequent context switching, a lightweight roadmap that focuses on alignment, decision points, and short-lived milestones will reduce rework and coordination cost while keeping development momentum.
+
+---
+
+## Why a roadmap helps now 💡
+- **Grounded in the current state:** multiple API versions and diverging component approaches make it unclear which work is canonical. Without a focused plan, contributors will continue to implement conflicting changes or redo each other’s work.  
+- **Reduces coordination overhead:** a roadmap turns ad-hoc discussions into explicit decision points and visible priorities, so contributors can act asynchronously with confidence (e.g., “don’t refactor components until state pattern is chosen”).  
+- **Enables safe parallelism:** by making decisions early and listing what depends on them, contributors can work in parallel on non-dependent tasks, minimizing blocked work and wasted effort.
+
+---
+
+## Proposed milestones (2–3 phases) with decision goals and outcomes 🔧
+
+### Milestone A — Stabilize & Align (Decision goal: define canonical patterns) ⚖️
+Purpose: Agree on the small set of project-wide **choices** that will guide future contributions—state strategy, API compatibility target, test minimums, and branch/release practice—then apply them to a small, high‑impact area.
+
+Concrete decisions to make:
+- **State management strategy** (local state / Context / lightweight store) — choose one pattern for new work.
+- **API compatibility target** (support `tasksV1` for compatibility vs migrate to `tasksV2` now).
+- **Baseline CI checks** (lint + unit tests + pre-merge checks).
+- **Branching and release cadence** (e.g., trunk-based, weekly releases).
+
+Deliverables/outcomes:
+- A short doc `DECISIONS.md` capturing the choices and rationale.
+- Minimal CI that runs lint/tests on PRs.
+- One canonical example: migrate one component (e.g., `AddTask`) to the agreed patterns and add tests.
+
+Why first: small early decisions yield large downstream benefits; doing a small “apply once” example demonstrates the chosen patterns in practice and lowers ambiguity.
+
+Success criteria:
+- Decisions documented and agreed by core maintainers.
+- One component fully converted and covered by CI tests.
+
+Timebox: 3–6 weeks (assuming part-time contributors).
+
+---
+
+### Milestone B — Consolidate & Simplify (Decision goal: reduce duplication and enforce patterns) 🧩
+Purpose: Refactor overlapping code, converge divergent APIs/components, and remove duplication—with the goal of a smaller surface area to maintain and clearer contributor onboarding.
+
+Concrete work aligned to this milestone:
+- Consolidate tasksV1.ts and `tasksV2.ts` into a single canonical API surface (or add a well-defined adapter layer if V1 must be retained for backward compatibility).
+- Refactor common UI bits into shared components (e.g., unify list/column behaviors in `TaskColumn.tsx`).
+- Apply the pattern and tests from Milestone A across 60–80% of the codebase.
+
+How it enables parallel work:
+- With Milestone A decisions in place, multiple contributors can refactor different modules in parallel using the same rules and tests.
+- Example of sequencing: **do not** begin full component refactors until the API consolidation decision is done—refactoring a component to call the wrong API surface wastes effort and risks regressions.
+
+Success criteria:
+- Reduced number of API versions or clear adapter layer.
+- PRs show consistent patterns and pass CI.
+- Reduced duplicate code paths.
+
+Timebox: 6–10 weeks.
+
+---
+
+### Milestone C — Harden & Scale (Decision goal: make contribution low-friction and reliable) 🔒
+Purpose: Turn patterns into durable workflows: contributor documentation, review checklists, release automation, and metrics for regressions.
+
+Concrete work:
+- Add a concise `CONTRIBUTING.md` + PR template that references `DECISIONS.md`.
+- Automate releases / changelogs and backport guidance for breaking changes.
+- Add lightweight e2e or integration smoke tests for critical flows (task creation/editing).
+- Define an on-call / rotation for triaging PRs or urgent issues, sized to part‑time availability.
+
+Why defer until now:
+- Automation and docs are more effective once the patterns and codebase are consolidated (Milestone B). Premature automation will lock in wrong patterns.
+
+Success criteria:
+- Reduced time-to-merge (metric: median PR time down).
+- Fewer “surprise” regressions in critical flows.
+
+Timebox: 4–8 weeks.
+
+---
+
+## Concrete example that shows sequencing constraints ⚠️
+- Example: A contributor starts a large `TaskColumn` refactor that also swaps to a different state approach and rewrites API calls to `tasksV2`. This should **wait** until:
+  1. the **state management decision** is finalized in Milestone A, and
+  2. the **API consolidation** decision from Milestone B is complete.  
+  Otherwise the refactor will create merge conflicts, duplicate work, or require rework when the canonical choices land.
+
+---
+
+## Key uncertainties & dependencies 🔎
+- **Core maintainer availability:** low availability increases review latency—mitigate with a triage rotation and stricter PR size limits.
+- **Backward-compatibility needs:** if downstream consumers require `tasksV1`, you must support an adapter rather than ripping out V1—this impacts schedule and scope.
+- **Testing coverage expectations:** if contributors disagree about minimum test coverage, enforcement will stall PR merges; settle a pragmatic threshold (e.g., critical paths covered + new code must include tests).
+- **Tooling constraints:** existing CI or package policies might limit automation choices.
+
+Likely impact if unresolved:
+- Unresolved decisions will cause more duplicated effort, blocked PRs, and lost contributor momentum.
+
+---
+
+## What to defer (intentionally out of scope) ✋
+- Large UI redesigns or new major features (e.g., analytics dashboards, full accessibility overhaul) — these are valuable but should wait until the codebase has consistent patterns and automated checks.
+- Premature optimization/performance micro-works — optimize after consolidating code and adding measurable performance targets; otherwise you may optimize non‑canonical or temporary code.
+- Expanding to heavy-weight frameworks (e.g., migrating to Redux or a full state library) unless Milestone A decision and a narrow migration plan exist.
+
+Why defer: these items are high-effort and high‑coordination; tackling them before alignment increases the chance of rework and increases coordination costs.
+
+---
+
+## Practical governance suggestions (small, low-overhead) 🗂️
+- One-page decision log: `DECISIONS.md` with owner, date, and rationale (easy to scan).
+- Short PR checklist in template referencing the decision doc and tests.
+- Small, timeboxed “contrib sprints” (one week every 4–6 weeks) for cleanup work; this matches part-time availability and focuses collaborators.
+
+---
+
+## Final notes 🎯
+- Treat the roadmap as a guide, not a contract—update milestones when a decision outcome suggests a change.
+- Start small: lock in Milestone A decisions and make a single, demonstrative refactor. That small success buys momentum and reduces ambiguity for future contributors.
+
+If you'd like, I can:
+- Draft the initial `DECISIONS.md` with suggested defaults based on the repo (state approach, basic CI checks, API compatibility choices), or
+- Propose a concise `CONTRIBUTING.md` and PR template aligned with these milestones.
+
+Would you like me to draft the `DECISIONS.md` with recommended defaults? 🔧
